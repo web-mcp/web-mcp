@@ -1,0 +1,6 @@
+[submodule "apps/website"]
+	path = apps/website
+	url = https://github.com/web-mcp/web-mcp-website.git
+[submodule "packages/mcp-inspector-online"]
+	path = packages/mcp-inspector-online
+	url = https://github.com/web-mcp/mcp-inspector-online.git
