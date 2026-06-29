@@ -69,6 +69,7 @@ export default defineConfig(({ command }) =>
           offscreen: "offscreen.html",
           options: "options.html",
           dev: "dev.html",
+          inspector: "inspector.html",
           index: "./src/assets/main.css",
         },
         output: {

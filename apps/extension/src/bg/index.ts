@@ -13,6 +13,7 @@ chrome.runtime.onInstalled.addListener(handleInstalled)
 chrome.contextMenus.onClicked.addListener(handleContextMenusClicked)
 chrome.action.onClicked.addListener(handleActionClicked)
 chrome.action.setBadgeText({ text: "" })
+addEventListener("fetch", handleFetch)
 
 msgInvoker
   .add(InvokerFunc.Connect, session.connect)
@@ -46,12 +47,12 @@ session.connection$
             chrome.action.setBadgeText({
               text: "",
             })
-          })
+          }),
         )
       } else {
         return EMPTY
       }
-    })
+    }),
   )
   .subscribe()
 
@@ -72,6 +73,12 @@ function handleInstalled({ reason }: chrome.runtime.InstalledDetails) {
     contexts: ["action"],
     id: "",
     title: "",
+  })
+
+  chrome.contextMenus.create({
+    contexts: ["action"],
+    id: ContextMenuId.Inspector,
+    title: "MCP Inspector",
   })
 
   if (__DEV__) {
@@ -105,9 +112,12 @@ function handleInstalled({ reason }: chrome.runtime.InstalledDetails) {
 
 function handleContextMenusClicked(
   info: chrome.contextMenus.OnClickData,
-  tab?: chrome.tabs.Tab
+  tab?: chrome.tabs.Tab,
 ) {
   switch (info.menuItemId) {
+    case ContextMenuId.Inspector:
+      chrome.tabs.create({ url: "/inspector" })
+      break
     case ContextMenuId.Dev:
       chrome.tabs.create({ url: "/dev.html" })
       break
@@ -116,4 +126,15 @@ function handleContextMenusClicked(
 
 function handleActionClicked(tab: chrome.tabs.Tab) {
   //
+}
+
+function handleFetch(event: Event) {
+  const fetchEvent = event as FetchEvent
+  const url = new URL(fetchEvent.request.url)
+  if (
+    fetchEvent.request.mode === "navigate" &&
+    (url.pathname === "/inspector" || url.pathname.startsWith("/inspector/"))
+  ) {
+    fetchEvent.respondWith(fetch(chrome.runtime.getURL("/inspector.html")))
+  }
 }

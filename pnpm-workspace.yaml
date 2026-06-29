@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  # all packages in direct subdirs of packages/
+  - "packages/*"
+  - "!packages/mcp-inspector-online"
+  # exclude packages that are inside test directories
+  - "!**/test/**"

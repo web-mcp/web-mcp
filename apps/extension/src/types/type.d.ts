@@ -21,3 +21,13 @@ declare interface Window {
     config?: Record<string, number | boolean | string>
   }
 }
+
+interface FetchEvent extends Event {
+  clientId: string
+  preloadResponse: Promise<Response>
+  replacesClientId: string
+  resultingClientId: string
+  request: Request
+  respondWith: (response: Response | Promise<Response>) => void
+  waitUntil: (promise: Promise<any>) => void
+}

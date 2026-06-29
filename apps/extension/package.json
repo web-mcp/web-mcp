@@ -26,6 +26,7 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
+    "@mcp/inspector": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.11.1",
     "@mozilla/readability": "^0.6.0",
     "@radix-ui/react-checkbox": "^1.1.5",
@@ -35,6 +36,7 @@
     "@radix-ui/react-slot": "^1.2.0",
     "@radix-ui/react-switch": "^1.1.4",
     "@radix-ui/react-tooltip": "^1.2.0",
+    "@web-mcp/syn": "workspace:*",
     "@ziziyi/dom": "^1.0.2",
     "@ziziyi/invoker": "^1.0.4",
     "@ziziyi/utils": "^1.0.0",
@@ -47,6 +49,7 @@
     "lucide": "^0.487.0",
     "lucide-react": "^0.487.0",
     "next-themes": "^0.4.6",
+    "prismjs": "^1.30.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-i18next": "^15.4.1",

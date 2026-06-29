@@ -19,5 +19,6 @@ export type SessionState = {
 }
 
 export const enum ContextMenuId {
+  Inspector = "inspector",
   Dev = "dev",
 }

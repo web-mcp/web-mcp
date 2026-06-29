@@ -34,14 +34,14 @@ const ctx = await esbuild.context({
   define: {
     __DEV__: JSON.stringify(__DEV__),
     "process.env.NODE_ENV": JSON.stringify(
-      process.env.NODE_ENV || "development"
+      process.env.NODE_ENV || "development",
     ),
     "process.env.BROWSER": JSON.stringify(process.env.BROWSER || "chrome"),
     "process.env.GA_MEASUREMENT_ID": JSON.stringify(
-      process.env.GA_MEASUREMENT_ID || ""
+      process.env.GA_MEASUREMENT_ID || "",
     ),
     "process.env.GA_API_SECRET": JSON.stringify(
-      process.env.GA_API_SECRET || ""
+      process.env.GA_API_SECRET || "",
     ),
   },
   pure: __DEV__ ? [] : ["console.log"],
@@ -62,31 +62,31 @@ if (__DEV__) {
   await fs.mkdirp("./docs/report/")
   await fs.writeFile(
     "./docs/report/meta.json",
-    JSON.stringify(result.metafile, null, 2)
+    JSON.stringify(result.metafile, null, 2),
   )
 }
 
 // await fs.copy("./public/", "./dist/")
 await fs.outputFile(
   `${outdir}/manifest.json`,
-  JSON.stringify(manifest, null, 2)
+  JSON.stringify(manifest, null, 2),
 )
 
 async function stubHtml() {
-  const names = ["popup", "options", "offscreen", "dev"]
+  const names = ["popup", "options", "offscreen", "dev", "inspector"]
   for (const name of names) {
     let html = await fs.readFile("./" + name + ".html", "utf-8")
     html = html
       .replace(/\.\/src\//, `http://localhost:${port}/src/`)
       .replace(
         '<div id="app"></div>',
-        '<div id="app">Vite server did not start</div>'
+        '<div id="app">Vite server did not start</div>',
       )
       .replace(
         "<head>",
         `<head>
 <script type="module" src="http://localhost:${port}/scripts/hmr.js"></script>
-`
+`,
       )
 
     await fs.writeFile(`${outdir}/${name}.html`, html)
