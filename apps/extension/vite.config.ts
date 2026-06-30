@@ -70,6 +70,7 @@ export default defineConfig(({ command }) =>
           options: "options.html",
           dev: "dev.html",
           inspector: "inspector.html",
+          proxy: "proxy.html",
           index: "./src/assets/main.css",
         },
         output: {

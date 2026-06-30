@@ -20,6 +20,9 @@ declare interface Window {
   syn?: {
     config?: Record<string, number | boolean | string>
   }
+  webMcp?: {
+    fetch?: typeof fetch
+  }
 }
 
 interface FetchEvent extends Event {

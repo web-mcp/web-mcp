@@ -73,7 +73,7 @@ await fs.outputFile(
 )
 
 async function stubHtml() {
-  const names = ["popup", "options", "offscreen", "dev", "inspector"]
+  const names = ["popup", "options", "offscreen", "dev", "inspector", "proxy"]
   for (const name of names) {
     let html = await fs.readFile("./" + name + ".html", "utf-8")
     html = html

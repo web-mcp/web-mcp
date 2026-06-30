@@ -104,8 +104,12 @@ export default /* @__PURE__ */ (() => ({
   // minimum_chrome_version: "111",
   web_accessible_resources: [
     {
-      resources: [],
-      matches: ["<all_urls>"],
+      resources: ["proxy.html"],
+      matches: [
+        "http://localhost/*",
+        "http://localhost:*/*",
+        "https://mcp.ziziyi.com/*",
+      ],
       use_dynamic_url: false,
       // use_dynamic_url: true,
     },
