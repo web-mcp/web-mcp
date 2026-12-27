@@ -21,6 +21,10 @@ export const shareConfig: UserConfig = {
     __DEV__: process.env.NODE_ENV === "development",
     "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV),
     "process.env.BROWSER": JSON.stringify(process.env.BROWSER),
+    // Cross-origin MCP Apps sandbox page; unset leaves the Apps tab off.
+    "process.env.MCP_SANDBOX_URL": JSON.stringify(
+      process.env.MCP_SANDBOX_URL ?? "",
+    ),
   },
   plugins: [
     react(),
@@ -68,9 +72,11 @@ export default defineConfig(({ command }) =>
           // sidebar: "sidebar.html",
           offscreen: "offscreen.html",
           options: "options.html",
-          dev: "dev.html",
+          ...(__DEV__ ? { dev: "dev.html" } : {}),
           inspector: "inspector.html",
+          "oauth-callback": "oauth-callback.html",
           proxy: "proxy.html",
+          "proxy-confirm": "proxy-confirm.html",
           index: "./src/assets/main.css",
         },
         output: {

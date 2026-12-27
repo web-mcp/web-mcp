@@ -1,14 +1,7 @@
-import { createSyn } from "@web-mcp/syn"
 import { queryRef, snapshot } from "./snapshot"
 import { TextResult } from "@/utils/tools"
-
-let syn: ReturnType<typeof createSyn>
-export function getSyn(): typeof syn {
-  if (!syn) {
-    syn = createSyn()
-  }
-  return syn
-}
+import { runOperation } from "./operations"
+import type { OperationBackend } from "@/types/operations"
 
 export async function page_snapshot(ref?: string) {
   const el = queryRef(ref) || document.body
@@ -17,43 +10,41 @@ export async function page_snapshot(ref?: string) {
 }
 
 export async function click(ref: string) {
-  const syn = getSyn()
-  const el = queryRef(ref)
-  syn.click(el)
+  await runOperation({
+    backend: "syn",
+    operation: { kind: "pointer", action: "click", target: { ref } },
+  })
   return TextResult("done")
 }
 
 export async function dblclick(ref: string) {
-  const syn = getSyn()
-  const el = queryRef(ref)
-  syn.dblclick(el)
+  await runOperation({
+    backend: "syn",
+    operation: { kind: "pointer", action: "dblclick", target: { ref } },
+  })
   return TextResult("done")
 }
 
 export async function type(ref: string, text: string) {
-  const syn = getSyn()
-  const el = queryRef(ref)
-
-  let node = el as HTMLElement
-  // while (node.childElementCount == 1) {
-  //   const child = node.firstElementChild as HTMLElement
-  //   if (child.isContentEditable && child.nodeName !== "BR") {
-  //     node = child
-  //     continue
-  //   }
-  //   break
-  // }
-
-  // const value = node.contentEditable
-  // node.contentEditable = "true"
-  syn.type(node, text)
-  // node.contentEditable = value
+  await runOperation({
+    backend: "syn",
+    operation: { kind: "text", text, target: { ref } },
+  })
   return TextResult("done")
 }
 
 export async function press_key(ref: string, key: string) {
-  const syn = getSyn()
-  const el = queryRef(ref)
-  syn.key(el, key)
+  await runOperation({
+    backend: "syn",
+    operation: { kind: "key", key, target: { ref } },
+  })
   return TextResult("done")
+}
+
+export async function operate(
+  backend: OperationBackend,
+  operation: Parameters<typeof runOperation>[0]["operation"],
+) {
+  const result = await runOperation({ backend, operation })
+  return TextResult(JSON.stringify(result))
 }

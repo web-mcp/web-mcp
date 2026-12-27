@@ -4,6 +4,7 @@ import { msgInvoker } from "@/utils/invoker"
 import { contentMainScript, contentScript } from "@/manifest"
 import { EMPTY, finalize, interval, switchMap, tap } from "rxjs"
 import { formatDuration } from "@/utils/util"
+import { relayOAuthCallback } from "@/lib/oauthRelay"
 
 const __DEV__ = process.env.NODE_ENV == "development"
 
@@ -56,7 +57,12 @@ session.connection$
   )
   .subscribe()
 
-function handleMessage(message: any, sender: chrome.runtime.MessageSender) {
+function handleMessage(
+  message: any,
+  sender: chrome.runtime.MessageSender,
+  sendResponse: (response?: any) => void,
+) {
+  if (relayOAuthCallback(message, sender, sendResponse)) return
   console.log("[bg]: ", message.type, message)
   switch (message.type) {
     case msgInvoker.invokeMsgType:
@@ -98,7 +104,7 @@ function handleInstalled({ reason }: chrome.runtime.InstalledDetails) {
       })
       .catch(() => {
         chrome.scripting.executeScript({
-          files: contentMainScript.js,
+          files: contentScript.js,
           target: { tabId: info.tabId },
         })
         chrome.scripting.executeScript({

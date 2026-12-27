@@ -1,3 +1,6 @@
+import "./mainOperations"
+import { isProxyRequesterOrigin } from "@/lib/proxyGrants"
+
 const PROXY_INIT = "web-mcp:proxy:init"
 const PROXY_READY = "web-mcp:proxy:ready"
 const PROXY_URL_READY = "web-mcp:proxy-url-ready"
@@ -62,10 +65,7 @@ const transferableStreamSupported = supportsTransferableStream()
 export {}
 
 function isProxyEnabledPage() {
-  return (
-    location.hostname === "localhost" ||
-    (location.protocol === "https:" && location.hostname === "mcp.ziziyi.com")
-  )
+  return isProxyRequesterOrigin(location.origin)
 }
 
 function supportsTransferableStream() {
@@ -258,8 +258,17 @@ function headersToEntries(headers: Headers) {
   return entries
 }
 
+/**
+ * The proxied request itself runs in the hidden proxy.html frame, so it shows
+ * in the page's own DevTools Network panel (under that frame), not as a
+ * request from the page.
+ */
 async function webMcpFetch(input: RequestInfo | URL, init?: RequestInit) {
   const request = new Request(input, init)
+  return proxiedFetch(request, init)
+}
+
+async function proxiedFetch(request: Request, init?: RequestInit) {
   const id = `fetch-${Date.now()}-${++requestSeq}`
   const port = await getProxyPort()
   const body = request.body

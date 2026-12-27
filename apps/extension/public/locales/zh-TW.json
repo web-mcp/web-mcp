@@ -16,5 +16,34 @@
     "proposal": "建議您使用本機或免費的自託管代理服務，以取得更穩定且私密的連線。"
   },
   "viewDocs": "查看文件",
-  "onlineInspector": "線上 MCP 檢查器"
+  "onlineInspector": "線上 MCP Inspector",
+  "proxyConfirm": {
+    "title": "允許跨來源請求？",
+    "wants": "要求透過 Web MCP 向以下伺服器傳送請求（瀏覽器的 CORS 原則原本會阻擋）：",
+    "noCookies": "請求不會帶上你在該網站的 Cookie 或登入資訊。",
+    "session": "僅對此伺服器有效，瀏覽器關閉後失效。可在 Web MCP 彈出視窗中撤銷。",
+    "allow": "允許",
+    "deny": "拒絕",
+    "invalid": "此請求無效。"
+  },
+  "proxyGrants": {
+    "title": "跨來源代理授權",
+    "allowed": "已允許",
+    "denied": "已拒絕",
+    "revoke": "撤銷"
+  },
+  "popup": {
+    "back": "返回",
+    "inspectorDesc": "在完整分頁中測試和除錯 MCP 伺服器。請求直接由擴充功能發出，不受 CORS 限制。",
+    "openInspector": "開啟 Inspector",
+    "quickConnect": "連線到伺服器",
+    "connect": "連線",
+    "invalidUrl": "請輸入 http:// 或 https:// 開頭的網址。",
+    "browseServers": "瀏覽公開的 MCP 伺服器",
+    "legacyEntry": "將瀏覽器作為 MCP 伺服器",
+    "legacy": "舊功能",
+    "running": "執行中",
+    "connecting": "連線中",
+    "legacyNote": "透過中繼伺服器，讓支援 SSE 的 Agent 使用這個瀏覽器的分頁。實驗性功能，已不再積極維護。"
+  }
 }

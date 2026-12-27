@@ -1,0 +1,28 @@
+{
+  "name": "@mcp/inspector-v1",
+  "version": "1.0.10",
+  "private": true,
+  "description": "The legacy (v1) MCP Inspector client as a library, built from the packages/mcp-inspector-v1 fork (branch online)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./index.d.ts",
+  "files": [
+    "dist",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "setup": "cd ../mcp-inspector-v1 && npm install --ignore-scripts --no-audit --no-fund",
+    "build": "test -d ../mcp-inspector-v1/node_modules || npm run setup; cd ../mcp-inspector-v1/client && npm run lib"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./dist/index.css": "./dist/index.css"
+  }
+}

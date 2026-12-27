@@ -8,15 +8,13 @@ import { msgInvoker } from "@/utils/invoker"
 import { snapshot } from "./tools/snapshot"
 import { InvokerFunc } from "@/types"
 import { handleToolCall } from "./tools"
+import { isProxyRequesterOrigin } from "@/lib/proxyGrants"
 
 const PROXY_URL_READY = "web-mcp:proxy-url-ready"
 const PROXY_URL_ATTR = "data-web-mcp-proxy-url"
 
 function isProxyEnabledPage() {
-  return (
-    location.hostname === "localhost" ||
-    (location.protocol === "https:" && location.hostname === "mcp.ziziyi.com")
-  )
+  return isProxyRequesterOrigin(location.origin)
 }
 
 function exposeProxyUrl() {

@@ -16,5 +16,34 @@
     "proposal": "我们建议使用本地或免费的自托管代理服务，以获得更稳定和私密的连接。"
   },
   "viewDocs": "查看文档",
-  "onlineInspector": "在线 MCP 检查器"
+  "onlineInspector": "在线 MCP Inspector",
+  "proxyConfirm": {
+    "title": "允许跨域请求？",
+    "wants": "请求通过 Web MCP 向以下服务器发送请求（浏览器的 CORS 策略原本会拦截）：",
+    "noCookies": "请求不会携带你在该网站的 Cookie 或登录信息。",
+    "session": "仅对该服务器生效，浏览器关闭后失效。可在 Web MCP 弹窗中撤销。",
+    "allow": "允许",
+    "deny": "拒绝",
+    "invalid": "该请求无效。"
+  },
+  "proxyGrants": {
+    "title": "跨域代理授权",
+    "allowed": "已允许",
+    "denied": "已拒绝",
+    "revoke": "撤销"
+  },
+  "popup": {
+    "back": "返回",
+    "inspectorDesc": "在完整标签页中测试和调试 MCP 服务器。请求直接由扩展发出，不受 CORS 限制。",
+    "openInspector": "打开 Inspector",
+    "quickConnect": "连接到服务器",
+    "connect": "连接",
+    "invalidUrl": "请输入 http:// 或 https:// 开头的地址。",
+    "browseServers": "浏览公开的 MCP 服务器",
+    "legacyEntry": "把浏览器作为 MCP 服务器",
+    "legacy": "旧功能",
+    "running": "运行中",
+    "connecting": "连接中",
+    "legacyNote": "通过中转服务器，让支持 SSE 的 Agent 使用这个浏览器的标签页。实验性功能，已不再积极维护。"
+  }
 }

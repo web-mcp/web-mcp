@@ -2,6 +2,27 @@ packages:
   - "apps/*"
   # all packages in direct subdirs of packages/
   - "packages/*"
+  - "server/express"
+  # the inspector fork is an npm repo (upstream layout); only its embed
+  # client is a member of this workspace
   - "!packages/mcp-inspector-online"
+  - "packages/mcp-inspector-online/clients/embed"
+  # the legacy v1 fork (same repo, branch online) is built by
+  # packages/inspector-v1 with npm, so it is not a member itself
+  - "!packages/mcp-inspector-v1"
   # exclude packages that are inside test directories
   - "!**/test/**"
+
+# Dependencies whose install scripts may run (pnpm blocks the rest). The
+# allowed ones fetch or set up native binaries the builds need; the ignored
+# ones are optional native modules nothing here uses, and husky would install
+# git hooks.
+onlyBuiltDependencies:
+  - "@swc/core"
+  - esbuild
+  - unrs-resolver
+  - workerd
+ignoredBuiltDependencies:
+  - "@mongodb-js/zstd"
+  - husky
+  - node-liblzma

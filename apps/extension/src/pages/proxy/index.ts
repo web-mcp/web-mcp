@@ -1,5 +1,33 @@
+/**
+ * Cross-origin fetch proxy, loaded by allowed pages (see
+ * `isProxyRequesterOrigin`) as a hidden iframe. The page sends requests over a
+ * MessageChannel; this extension page performs them with the extension's host
+ * permissions, so servers that send no CORS headers can still be reached.
+ *
+ * Safeguards:
+ * - The requesting origin comes from the `postMessage` event, which the page
+ *   cannot forge, and must be an allowed requester.
+ * - Each (requester → target origin) pair needs the user's approval, given in
+ *   an extension-owned window (proxy-confirm.html) that the page can neither
+ *   open, overlay nor script. Approvals last for the browser session and can
+ *   be revoked from the extension popup.
+ * - Requests never carry the user's cookies or HTTP auth (`credentials:
+ *   "omit"`), and only http(s) targets are allowed.
+ * - Requests are made from this frame, so they appear in the page's DevTools
+ *   Network panel (frame: proxy.html).
+ */
+
+import {
+  grantKey,
+  isProxyRequesterOrigin,
+  onGrantsChanged,
+  proxyTargetOrigin,
+  readGrants,
+} from "@/lib/proxyGrants"
+
 const PROXY_INIT = "web-mcp:proxy:init"
 const PROXY_READY = "web-mcp:proxy:ready"
+const CONFIRM_WINDOW = { width: 460, height: 440 }
 
 type HeaderEntries = [string, string][]
 
@@ -48,10 +76,14 @@ const pendingBodies = new Map<string, PendingBody>()
 const pendingRequests = new Map<string, PendingRequest>()
 const transferableStreamSupported = supportsTransferableStream()
 
-export {}
+/** Prompts already open in this frame, so concurrent requests share one. */
+const pendingPrompts = new Map<string, Promise<boolean>>()
 
 window.addEventListener("message", (event) => {
-  if (event.data?.type !== PROXY_INIT || !isAllowedOrigin(event.origin)) {
+  if (
+    event.data?.type !== PROXY_INIT ||
+    !isProxyRequesterOrigin(event.origin)
+  ) {
     return
   }
 
@@ -60,18 +92,87 @@ window.addEventListener("message", (event) => {
     return
   }
 
+  const requester = event.origin
   port.onmessage = (portEvent: MessageEvent<ProxyMessage>) => {
-    void handlePortMessage(port, portEvent.data)
+    void handlePortMessage(port, requester, portEvent.data)
   }
   port.postMessage({ type: PROXY_READY })
 })
 
-function isAllowedOrigin(origin: string) {
-  const url = new URL(origin)
-  return (
-    url.hostname === "localhost" ||
-    (url.protocol === "https:" && url.hostname === "mcp.ziziyi.com")
-  )
+class ProxyDeniedError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = "ProxyDeniedError"
+  }
+}
+
+/**
+ * Resolve once the pair is allowed; reject if it is (or gets) denied. An
+ * undecided pair opens the confirmation window and waits for the user.
+ */
+async function ensureGrant(
+  requester: string,
+  target: string,
+  request: ProxyRequest,
+) {
+  const key = grantKey(requester, target)
+  const existing = (await readGrants())[key]
+  if (existing?.state === "allowed") return
+  if (existing?.state === "denied") {
+    throw new ProxyDeniedError(
+      `Web MCP: proxy access from ${requester} to ${target} was declined. Revoke the decision in the extension popup to be asked again.`,
+    )
+  }
+
+  let prompt = pendingPrompts.get(key)
+  if (!prompt) {
+    prompt = askUser(requester, target, request).finally(() =>
+      pendingPrompts.delete(key),
+    )
+    pendingPrompts.set(key, prompt)
+  }
+  if (!(await prompt)) {
+    throw new ProxyDeniedError(
+      `Web MCP: proxy access from ${requester} to ${target} was not approved.`,
+    )
+  }
+}
+
+async function askUser(
+  requester: string,
+  target: string,
+  request: ProxyRequest,
+): Promise<boolean> {
+  const key = grantKey(requester, target)
+  const params = new URLSearchParams({
+    requester,
+    target,
+    method: request.method,
+    url: request.url,
+  })
+  const win = await chrome.windows.create({
+    url: chrome.runtime.getURL(`proxy-confirm.html?${params}`),
+    type: "popup",
+    focused: true,
+    ...CONFIRM_WINDOW,
+  })
+
+  return new Promise<boolean>((resolve) => {
+    const finish = (allowed: boolean) => {
+      stopGrants()
+      chrome.windows.onRemoved.removeListener(handleRemoved)
+      resolve(allowed)
+    }
+    const stopGrants = onGrantsChanged((grants) => {
+      const grant = grants[key]
+      if (grant) finish(grant.state === "allowed")
+    })
+    // Closing the window without choosing declines this request only.
+    const handleRemoved = (windowId: number) => {
+      if (windowId === win?.id) finish(false)
+    }
+    chrome.windows.onRemoved.addListener(handleRemoved)
+  })
 }
 
 function supportsTransferableStream() {
@@ -87,17 +188,21 @@ function supportsTransferableStream() {
   }
 }
 
-async function handlePortMessage(port: MessagePort, message: ProxyMessage) {
+async function handlePortMessage(
+  port: MessagePort,
+  requester: string,
+  message: ProxyMessage,
+) {
   switch (message.type) {
     case "fetch-stream":
-      await runFetch(port, message.id, message.request, message.body, {
+      await runFetch(port, requester, message.id, message.request, message.body, {
         transferResponseStream:
           message.transferResponseStream && transferableStreamSupported,
       })
       break
     case "fetch-chunks": {
       const body = message.hasBody ? createRequestBody(message.id) : null
-      await runFetch(port, message.id, message.request, body, {
+      await runFetch(port, requester, message.id, message.request, body, {
         transferResponseStream: false,
       })
       break
@@ -142,6 +247,7 @@ function createRequestBody(id: string) {
 
 async function runFetch(
   port: MessagePort,
+  requester: string,
   id: string,
   request: ProxyRequest,
   body: ReadableStream<Uint8Array> | null,
@@ -151,21 +257,44 @@ async function runFetch(
   pendingRequests.set(id, { abortController })
 
   try {
+    const target = proxyTargetOrigin(request.url)
+    if (!target) {
+      throw new ProxyDeniedError(
+        `Web MCP: only http(s) URLs can be proxied (${request.url}).`,
+      )
+    }
+    await ensureGrant(requester, target, request)
+
     const response = await fetch(request.url, {
       method: request.method,
       headers: request.headers,
       body,
       cache: request.cache,
-      credentials: request.credentials,
+      // Never attach the user's cookies or HTTP auth for the target site:
+      // the page asked for a cross-origin request, not for the user's session.
+      credentials: "omit",
       integrity: request.integrity,
       keepalive: request.keepalive,
-      mode: request.mode,
+      mode: "cors",
       redirect: request.redirect,
-      referrer: request.referrer,
-      referrerPolicy: request.referrerPolicy,
+      referrerPolicy: "no-referrer",
       signal: abortController.signal,
       ...(body ? { duplex: "half" } : {}),
     } as RequestInit & { duplex?: "half" })
+
+    // A redirect can land on an origin the user never approved. The page is
+    // only ever allowed to read responses from approved origins, so such a
+    // response is dropped unless that pair has its own grant.
+    const finalTarget = response.url ? proxyTargetOrigin(response.url) : target
+    if (finalTarget && finalTarget !== target) {
+      const grant = (await readGrants())[grantKey(requester, finalTarget)]
+      if (grant?.state !== "allowed") {
+        await response.body?.cancel()
+        throw new ProxyDeniedError(
+          `Web MCP: ${target} redirected to ${finalTarget}, which has not been approved for ${requester}.`,
+        )
+      }
+    }
 
     if (options.transferResponseStream) {
       try {

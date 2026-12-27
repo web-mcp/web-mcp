@@ -1,16 +1,27 @@
 {
-  "name": "web-mcp",
+  "name": "web-mcp-monorepo",
   "version": "1.0.0",
   "description": "",
+  "private": true,
+  "packageManager": "pnpm@10.29.3",
+  "engines": {
+    "node": ">=22.19"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "pnpm -r run build",
+    "build:website": "pnpm -r --filter \"web-mcp...\" run build",
+    "build:extension": "pnpm -r --filter \"web-mcp-extension...\" run build",
+    "build:inspector": "pnpm --filter @mcp/inspector run build",
+    "dev:website": "pnpm -r --filter \"web-mcp^...\" run build && pnpm --filter web-mcp run dev",
+    "typecheck": "pnpm -r --if-present run typecheck"
   },
   "keywords": [],
   "pnpm": {
     "overrides": {
-      "react": "19.1.0",
-      "react-dom": "19.1.0"
+      "@types/react": "19.2.17",
+      "@types/react-dom": "19.2.3",
+      "react": "19.3.1",
+      "react-dom": "19.3.1"
     }
-  },
-  "packageManager": "pnpm@10.29.3"
+  }
 }

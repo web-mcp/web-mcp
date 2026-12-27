@@ -16,5 +16,34 @@
     "proposal": "We recommend using a local or free, self-hosted proxy service for a more stable and private connection."
   },
   "viewDocs": "View Docs",
-  "onlineInspector": "Online MCP Inspector"
+  "onlineInspector": "Online MCP Inspector",
+  "proxyConfirm": {
+    "title": "Allow cross-origin requests?",
+    "wants": "wants Web MCP to send requests to this server, which the browser would otherwise block (CORS):",
+    "noCookies": "Requests are sent without your cookies or saved logins for that site.",
+    "session": "Applies to this server only, until the browser closes. You can revoke it in the Web MCP popup.",
+    "allow": "Allow",
+    "deny": "Deny",
+    "invalid": "This request is not valid."
+  },
+  "proxyGrants": {
+    "title": "Cross-origin proxy access",
+    "allowed": "Allowed",
+    "denied": "Denied",
+    "revoke": "Revoke"
+  },
+  "popup": {
+    "back": "Back",
+    "inspectorDesc": "Test and debug MCP servers in a full tab. Requests go straight from the extension, so CORS never gets in the way.",
+    "openInspector": "Open Inspector",
+    "quickConnect": "Connect to a server",
+    "connect": "Connect",
+    "invalidUrl": "Enter an http:// or https:// URL.",
+    "browseServers": "Browse public MCP servers",
+    "legacyEntry": "Browser as MCP server",
+    "legacy": "Legacy",
+    "running": "Running",
+    "connecting": "Connecting",
+    "legacyNote": "Lets an SSE-capable agent use this browser's tabs through a relay server. Experimental and no longer actively maintained."
+  }
 }

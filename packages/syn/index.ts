@@ -1,7 +1,7 @@
 interface Syn {
   click: (el: Element) => void
   dblclick: (el: Element) => void
-  type: (el: Element, text: string) => void
+  type: (el: Element, text: string, callback?: () => void) => void
   key: (el: Element, key: string) => void
 }
 

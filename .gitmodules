@@ -4,3 +4,8 @@
 [submodule "packages/mcp-inspector-online"]
 	path = packages/mcp-inspector-online
 	url = https://github.com/web-mcp/mcp-inspector-online.git
+	branch = online-v2
+[submodule "packages/mcp-inspector-v1"]
+	path = packages/mcp-inspector-v1
+	url = https://github.com/web-mcp/mcp-inspector-online.git
+	branch = online

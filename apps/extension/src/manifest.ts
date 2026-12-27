@@ -1,4 +1,5 @@
 import { version } from "../package.json"
+import { OAUTH_RELAY_MATCH } from "./lib/oauthRelay"
 export { version } from "../package.json"
 
 const __DEV__ = process.env.NODE_ENV == "development"
@@ -6,6 +7,7 @@ const __FIREFOX__ = process.env.BROWSER == "firefox"
 const __OPERA__ = process.env.BROWSER == "opera"
 
 export const browser = process.env.BROWSER || "chrome"
+export const port = 5172
 
 /** Manually register in the service worker */
 export const contentScript = {
@@ -68,6 +70,12 @@ export default /* @__PURE__ */ (() => ({
         type: "module" as const,
       },
   content_scripts: [
+    {
+      // The built-in Inspector's OAuth relay page (src/lib/oauthRelay.ts).
+      matches: [OAUTH_RELAY_MATCH],
+      js: ["js/oauth-relay.js"],
+      run_at: "document_start" as const,
+    },
     // {
     //   matches: ["<all_urls>"],
     //   js: ["src/content/main.ts"],
@@ -94,7 +102,6 @@ export default /* @__PURE__ */ (() => ({
     "contextMenus",
     "search",
     "notifications",
-    // "tabCapture",
     "downloads",
     // "debugger",
     ...(__DEV__ ? ([] as const) : []),
@@ -105,14 +112,22 @@ export default /* @__PURE__ */ (() => ({
   web_accessible_resources: [
     {
       resources: ["proxy.html"],
+      // Keep in sync with isProxyRequesterOrigin (src/lib/proxyGrants.ts).
+      // Only proxy.html is reachable from pages; proxy-confirm.html is not,
+      // so no page can open or pre-fill the confirmation window.
       matches: [
         "http://localhost/*",
         "http://localhost:*/*",
+        "http://127.0.0.1/*",
+        "http://127.0.0.1:*/*",
         "https://mcp.ziziyi.com/*",
       ],
       use_dynamic_url: false,
       // use_dynamic_url: true,
     },
+    // oauth-callback.html is not web-accessible: authorization servers
+    // redirect to the website's relay page, and the background script opens
+    // the callback page itself (src/lib/oauthRelay.ts).
   ],
   content_security_policy: {
     extension_pages: __DEV__
