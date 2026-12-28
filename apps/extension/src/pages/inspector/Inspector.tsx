@@ -27,6 +27,8 @@ export default function Inspector() {
       version={version}
       sandboxUrl={sandboxUrl}
       serversLink="https://mcp.ziziyi.com/remote-mcp-servers"
+      // An extension page's URL opens nowhere else: links go to the website.
+      shareLink="https://mcp.ziziyi.com/inspector"
       brandLogo="/img/inspector-icon.svg"
       brandLogoDark="/img/inspector-icon-dark.svg"
       brandLink="https://mcp.ziziyi.com"
