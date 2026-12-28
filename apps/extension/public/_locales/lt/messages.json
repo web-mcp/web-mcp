@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Paleiskite naršyklės MCP paslaugą vienu spustelėjimu, įgalindami DI automatizuoti užduotis už jus."
+    "message": "Testuokite ir derinkite MCP serverius naršyklėje su integruotu MCP Inspector: nuotoliniai serveriai, OAuth prisijungimas, MCP Apps."
   }
 }

@@ -1,5 +1,6 @@
 import { version } from "../package.json"
 import { OAUTH_RELAY_MATCH } from "./lib/oauthRelay"
+import { PROXY_REQUESTER_MATCHES } from "./lib/proxyGrants"
 export { version } from "../package.json"
 
 const __DEV__ = process.env.NODE_ENV == "development"
@@ -111,17 +112,12 @@ export default /* @__PURE__ */ (() => ({
   // minimum_chrome_version: "111",
   web_accessible_resources: [
     {
-      resources: ["proxy.html"],
-      // Keep in sync with isProxyRequesterOrigin (src/lib/proxyGrants.ts).
-      // Only proxy.html is reachable from pages; proxy-confirm.html is not,
-      // so no page can open or pre-fill the confirmation window.
-      matches: [
-        "http://localhost/*",
-        "http://localhost:*/*",
-        "http://127.0.0.1/*",
-        "http://127.0.0.1:*/*",
-        "https://mcp.ziziyi.com/*",
-      ],
+      // proxy-confirm.html is framed by the content script for the in-page
+      // prompt. It reads the request by a random prompt id from extension
+      // storage and must be framed directly by the requester, so a page that
+      // frames it cannot pre-fill it.
+      resources: ["proxy.html", "proxy-confirm.html"],
+      matches: PROXY_REQUESTER_MATCHES,
       use_dynamic_url: false,
       // use_dynamic_url: true,
     },

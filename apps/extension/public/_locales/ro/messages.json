@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Lansați serviciul MCP pentru browser cu un singur clic, permițând AI să automatizeze sarcini pentru dvs."
+    "message": "Testați și depanați servere MCP în browser cu MCP Inspector integrat: conectați servere la distanță, autentificare OAuth, MCP Apps."
   }
 }

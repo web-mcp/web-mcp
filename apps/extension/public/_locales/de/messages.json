@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Starten Sie den Browser-MCP-Dienst mit einem Klick und lassen Sie die KI Aufgaben für Sie automatisieren."
+    "message": "MCP-Server im Browser testen und debuggen – mit integriertem MCP Inspector: Remote-Server verbinden, OAuth-Anmeldung, MCP Apps."
   }
 }

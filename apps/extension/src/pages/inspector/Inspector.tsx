@@ -12,20 +12,25 @@ import { OAUTH_RELAY_URL } from "@/lib/oauthRelay"
  * sends the tab on to oauth-callback.html, which mounts this same app and
  * finishes the flow. See src/lib/oauthRelay.ts.
  *
- * MCP Apps need the upstream sandbox proxy on another origin; set
- * MCP_SANDBOX_URL at build time (its embedder list must name this
- * extension's chrome-extension:// origin).
+ * MCP Apps need the upstream sandbox proxy on another origin: MCP_SANDBOX_URL,
+ * defaulted in vite.config.ts (its embedder list admits every extension).
  */
 const sandboxUrl = process.env.MCP_SANDBOX_URL || undefined
 
 export default function Inspector() {
   return (
     <InspectorApp
+      appPath="/inspector.html"
       oauthCallbackPath="/oauth-callback.html"
       oauthRedirectUrl={OAUTH_RELAY_URL}
       storagePrefix="web-mcp-inspector"
       version={version}
       sandboxUrl={sandboxUrl}
+      serversLink="https://mcp.ziziyi.com/remote-mcp-servers"
+      brandLogo="/img/inspector-icon.svg"
+      brandLogoDark="/img/inspector-icon-dark.svg"
+      brandLink="https://mcp.ziziyi.com"
+      brandName="Web MCP"
     />
   )
 }

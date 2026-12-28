@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Ilunsad ang Serbisyo ng Browser MCP sa Isang Click, Binibigyang-daan ang AI na I-automate ang mga Gawain para sa Iyo."
+    "message": "Subukan at i-debug ang mga MCP server sa browser gamit ang built-in na MCP Inspector: kumonekta sa remote server, OAuth, MCP Apps."
   }
 }

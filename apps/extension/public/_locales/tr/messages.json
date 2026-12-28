@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Tek Tıkla Tarayıcı MCP Hizmetini Başlatın, Yapay Zekanın Sizin İçin Görevleri Otomatikleştirmesini Sağlayın."
+    "message": "Yerleşik MCP Inspector ile MCP sunucularını tarayıcıda test edin: uzak sunucular, OAuth ile giriş ve MCP Apps."
   }
 }

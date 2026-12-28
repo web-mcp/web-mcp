@@ -7,10 +7,11 @@
  * Safeguards:
  * - The requesting origin comes from the `postMessage` event, which the page
  *   cannot forge, and must be an allowed requester.
- * - Each (requester → target origin) pair needs the user's approval, given in
- *   an extension-owned window (proxy-confirm.html) that the page can neither
- *   open, overlay nor script. Approvals last for the browser session and can
- *   be revoked from the extension popup.
+ * - Each (requester → target origin) pair needs the user's approval, given on
+ *   proxy-confirm.html, which the page cannot script. It is shown in the page
+ *   as an extension iframe in a modal dialog (src/content/proxyPrompt.ts), or
+ *   in an extension popup window where that is unavailable. Approvals last for the browser session and can be revoked from
+ *   the extension popup.
  * - Requests never carry the user's cookies or HTTP auth (`credentials:
  *   "omit"`), and only http(s) targets are allowed.
  * - Requests are made from this frame, so they appear in the page's DevTools
@@ -24,6 +25,12 @@ import {
   proxyTargetOrigin,
   readGrants,
 } from "@/lib/proxyGrants"
+import {
+  deletePrompt,
+  PROXY_PROMPT_DISMISSED,
+  PROXY_PROMPT_SHOW,
+  savePrompt,
+} from "@/lib/proxyPrompt"
 
 const PROXY_INIT = "web-mcp:proxy:init"
 const PROXY_READY = "web-mcp:proxy:ready"
@@ -144,35 +151,72 @@ async function askUser(
   request: ProxyRequest,
 ): Promise<boolean> {
   const key = grantKey(requester, target)
-  const params = new URLSearchParams({
+  const promptId = await savePrompt({
     requester,
     target,
     method: request.method,
     url: request.url,
   })
-  const win = await chrome.windows.create({
-    url: chrome.runtime.getURL(`proxy-confirm.html?${params}`),
-    type: "popup",
-    focused: true,
-    ...CONFIRM_WINDOW,
-  })
 
-  return new Promise<boolean>((resolve) => {
+  let stopWindow: (() => void) | undefined
+  let done = false
+  const decision = new Promise<boolean>((resolve) => {
     const finish = (allowed: boolean) => {
+      if (done) return
+      done = true
       stopGrants()
-      chrome.windows.onRemoved.removeListener(handleRemoved)
+      chrome.runtime.onMessage.removeListener(handleDismissed)
+      stopWindow?.()
       resolve(allowed)
     }
     const stopGrants = onGrantsChanged((grants) => {
       const grant = grants[key]
       if (grant) finish(grant.state === "allowed")
     })
-    // Closing the window without choosing declines this request only.
-    const handleRemoved = (windowId: number) => {
-      if (windowId === win?.id) finish(false)
+    // Closing the prompt without choosing declines this request only.
+    const handleDismissed = (message: unknown) => {
+      const data = message as { type?: string; promptId?: string } | null
+      if (data?.type === PROXY_PROMPT_DISMISSED && data.promptId === promptId) {
+        finish(false)
+      }
     }
-    chrome.windows.onRemoved.addListener(handleRemoved)
+    chrome.runtime.onMessage.addListener(handleDismissed)
+    void showPrompt(promptId, () => finish(false)).then((stop) => {
+      // Decided before the window opened: drop its listener right away.
+      if (done) stop()
+      else stopWindow = stop
+    })
   })
+  return decision.finally(() => void deletePrompt(promptId))
+}
+
+/**
+ * Show the prompt in the page when the content script can (see
+ * src/content/proxyPrompt.ts), otherwise in an extension popup window.
+ * Resolves to a cleanup for the window's close listener.
+ */
+async function showPrompt(
+  promptId: string,
+  onWindowClosed: () => void,
+): Promise<() => void> {
+  const shown = await chrome.runtime
+    .sendMessage({ type: PROXY_PROMPT_SHOW, promptId })
+    .then((response) => response?.shown === true)
+    .catch(() => false)
+  if (shown) return () => {}
+
+  const params = new URLSearchParams({ prompt: promptId })
+  const win = await chrome.windows.create({
+    url: chrome.runtime.getURL(`proxy-confirm.html?${params}`),
+    type: "popup",
+    focused: true,
+    ...CONFIRM_WINDOW,
+  })
+  const handleRemoved = (windowId: number) => {
+    if (windowId === win?.id) onWindowClosed()
+  }
+  chrome.windows.onRemoved.addListener(handleRemoved)
+  return () => chrome.windows.onRemoved.removeListener(handleRemoved)
 }
 
 function supportsTransferableStream() {

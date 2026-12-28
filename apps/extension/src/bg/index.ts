@@ -5,6 +5,8 @@ import { contentMainScript, contentScript } from "@/manifest"
 import { EMPTY, finalize, interval, switchMap, tap } from "rxjs"
 import { formatDuration } from "@/utils/util"
 import { relayOAuthCallback } from "@/lib/oauthRelay"
+import { PROXY_REQUESTER_MATCHES } from "@/lib/proxyGrants"
+import { PROXY_PROMPT_SHOW } from "@/lib/proxyPrompt"
 
 const __DEV__ = process.env.NODE_ENV == "development"
 
@@ -63,6 +65,9 @@ function handleMessage(
   sendResponse: (response?: any) => void,
 ) {
   if (relayOAuthCallback(message, sender, sendResponse)) return
+  if (message?.type === PROXY_PROMPT_SHOW) {
+    return relayProxyPrompt(message.promptId, sender, sendResponse)
+  }
   console.log("[bg]: ", message.type, message)
   switch (message.type) {
     case msgInvoker.invokeMsgType:
@@ -72,6 +77,28 @@ function handleMessage(
       msgInvoker.handleResMsg(message)
       break
   }
+}
+
+/**
+ * Ask the content script of the tab proxy.html runs in to show a proxy
+ * prompt in the page (src/content/proxyPrompt.ts). Answers `{ shown }`, and
+ * proxy.html opens a window instead when it is false.
+ */
+function relayProxyPrompt(
+  promptId: unknown,
+  sender: chrome.runtime.MessageSender,
+  sendResponse: (response: { shown: boolean }) => void,
+) {
+  const tabId = sender.tab?.id
+  if (typeof promptId !== "string" || tabId === undefined) {
+    sendResponse({ shown: false })
+    return
+  }
+  chrome.tabs
+    .sendMessage(tabId, { type: PROXY_PROMPT_SHOW, promptId }, { frameId: 0 })
+    .then((response) => sendResponse({ shown: response?.shown === true }))
+    .catch(() => sendResponse({ shown: false }))
+  return true
 }
 
 function handleInstalled({ reason }: chrome.runtime.InstalledDetails) {
@@ -95,25 +122,48 @@ function handleInstalled({ reason }: chrome.runtime.InstalledDetails) {
     })
   }
 
-  chrome.tabs.onActivated.addListener(async (info) => {
-    msgInvoker
-      .invoke({
-        tabId: info.tabId,
-        func: InvokerFunc.PingContent,
-        timeout: 300,
-      })
-      .catch(() => {
-        chrome.scripting.executeScript({
+  // Content scripts registered above only reach pages loaded from now on. The
+  // Inspector pages already open (typically the one whose CORS notice sent
+  // the user to the store) get them right away, so the extension's proxy is
+  // there when the user connects again, without a reload. Only those pages
+  // need it, so only those are queried: a handful of tabs, not every tab.
+  chrome.tabs
+    .query({ url: PROXY_REQUESTER_MATCHES })
+    .then((tabs) => {
+      for (const tab of tabs) {
+        if (tab.id !== undefined && !tab.discarded) ensureContentScripts(tab.id)
+      }
+    })
+    .catch(() => {})
+
+  chrome.tabs.onActivated.addListener((info) => {
+    ensureContentScripts(info.tabId)
+  })
+}
+
+/** Inject the content scripts into a tab that does not answer a ping yet. */
+function ensureContentScripts(tabId: number) {
+  msgInvoker
+    .invoke({
+      tabId,
+      func: InvokerFunc.PingContent,
+      timeout: 300,
+    })
+    .catch(() => {
+      chrome.scripting
+        .executeScript({
           files: contentScript.js,
-          target: { tabId: info.tabId },
+          target: { tabId },
         })
-        chrome.scripting.executeScript({
+        .catch(() => {})
+      chrome.scripting
+        .executeScript({
           files: contentMainScript.js,
-          target: { tabId: info.tabId },
+          target: { tabId },
           world: "MAIN",
         })
-      })
-  })
+        .catch(() => {})
+    })
 }
 
 function handleContextMenusClicked(

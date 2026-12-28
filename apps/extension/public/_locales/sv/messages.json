@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Starta Webb-MCP-tjänsten för webbläsare med ett klick och låt AI automatisera uppgifter åt dig."
+    "message": "Testa och felsök MCP-servrar i webbläsaren med en inbyggd MCP Inspector: anslut fjärrservrar, logga in med OAuth, kör MCP Apps."
   }
 }

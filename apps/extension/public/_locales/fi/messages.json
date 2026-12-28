@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Käynnistä selaimen MCP-palvelu yhdellä napsautuksella ja anna tekoälyn automatisoida tehtäviä puolestasi."
+    "message": "Testaa ja vianetsi MCP-palvelimia selaimessa sisäänrakennetulla MCP Inspectorilla: etäpalvelimet, OAuth-kirjautuminen ja MCP Apps."
   }
 }

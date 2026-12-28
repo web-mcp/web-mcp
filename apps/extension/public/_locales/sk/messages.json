@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Spustite službu MCP prehliadača jedným kliknutím a umožnite AI automatizovať úlohy za vás."
+    "message": "Testujte a laďte MCP servery v prehliadači so vstavaným MCP Inspectorom: vzdialené servery, prihlásenie cez OAuth, MCP Apps."
   }
 }

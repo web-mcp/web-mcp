@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "ワンクリックでブラウザMCPサービスを起動し、AIにタスクの自動化を任せましょう。"
+    "message": "内蔵のMCP InspectorでMCPサーバーをブラウザ上でテスト・デバッグ。リモートサーバーへの接続、OAuthログイン、MCP Appsの実行に対応。"
   }
 }

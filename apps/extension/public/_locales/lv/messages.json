@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Palaidiet pārlūka MCP pakalpojumu ar vienu klikšķi, ļaujot AI automatizēt uzdevumus jūsu vietā."
+    "message": "Testējiet un atkļūdojiet MCP serverus pārlūkā ar iebūvētu MCP Inspector: attālie serveri, OAuth pieteikšanās un MCP Apps."
   }
 }

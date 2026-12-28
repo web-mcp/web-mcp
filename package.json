@@ -12,6 +12,7 @@
     "build:website": "pnpm -r --filter \"web-mcp...\" run build",
     "build:extension": "pnpm -r --filter \"web-mcp-extension...\" run build",
     "build:inspector": "pnpm --filter @mcp/inspector run build",
+    "build:sandbox": "SANDBOX_EMBEDDER_ORIGINS=https://mcp.ziziyi.com,chrome-extension:,moz-extension: pnpm --filter @mcp/inspector run build:sandbox",
     "dev:website": "pnpm -r --filter \"web-mcp^...\" run build && pnpm --filter web-mcp run dev",
     "typecheck": "pnpm -r --if-present run typecheck"
   },

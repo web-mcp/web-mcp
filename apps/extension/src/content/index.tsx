@@ -8,20 +8,13 @@ import { msgInvoker } from "@/utils/invoker"
 import { snapshot } from "./tools/snapshot"
 import { InvokerFunc } from "@/types"
 import { handleToolCall } from "./tools"
-import { isProxyRequesterOrigin } from "@/lib/proxyGrants"
+import { onProxyPage } from "@/lib/proxyGrants"
+import { listenProxyPrompts } from "./proxyPrompt"
 
 const PROXY_URL_READY = "web-mcp:proxy-url-ready"
 const PROXY_URL_ATTR = "data-web-mcp-proxy-url"
 
-function isProxyEnabledPage() {
-  return isProxyRequesterOrigin(location.origin)
-}
-
 function exposeProxyUrl() {
-  if (!isProxyEnabledPage()) {
-    return
-  }
-
   document.documentElement.setAttribute(
     PROXY_URL_ATTR,
     chrome.runtime.getURL("proxy.html"),
@@ -53,7 +46,8 @@ async function run() {
 if (!globalThis.__content_run_at_) {
   globalThis.__content_run_at_ = "" + Date.now()
 
-  exposeProxyUrl()
+  onProxyPage(exposeProxyUrl)
+  listenProxyPrompts()
   msgInvoker.add(InvokerFunc.PingContent, () => {})
   msgInvoker.add(InvokerFunc.CallTools, handleToolCall)
   msgInvoker.listen()

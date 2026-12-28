@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Indítsa el a Böngésző MCP szolgáltatást egy kattintással, lehetővé téve az MI számára a feladatok automatizálását Ön helyett."
+    "message": "MCP-szerverek tesztelése a böngészőben beépített MCP Inspectorral: távoli szerverek csatlakoztatása, OAuth-belépés, MCP Apps."
   }
 }

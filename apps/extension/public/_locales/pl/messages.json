@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Uruchom usługę MCP przeglądarki jednym kliknięciem, umożliwiając AI automatyzację zadań za Ciebie."
+    "message": "Testuj i debuguj serwery MCP w przeglądarce z wbudowanym MCP Inspectorem: zdalne serwery, logowanie OAuth i MCP Apps."
   }
 }

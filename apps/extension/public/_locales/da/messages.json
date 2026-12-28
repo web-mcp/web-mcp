@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Start Browser MCP-tjenesten med ét klik, og giv AI mulighed for at automatisere opgaver for dig."
+    "message": "Test og fejlfind MCP-servere i browseren med en indbygget MCP Inspector: forbind eksterne servere, log ind med OAuth, kør MCP Apps."
   }
 }

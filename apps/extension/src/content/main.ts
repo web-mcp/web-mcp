@@ -1,5 +1,5 @@
 import "./mainOperations"
-import { isProxyRequesterOrigin } from "@/lib/proxyGrants"
+import { onProxyPage } from "@/lib/proxyGrants"
 
 const PROXY_INIT = "web-mcp:proxy:init"
 const PROXY_READY = "web-mcp:proxy:ready"
@@ -63,10 +63,6 @@ const pendingFetches = new Map<string, PendingFetch>()
 const transferableStreamSupported = supportsTransferableStream()
 
 export {}
-
-function isProxyEnabledPage() {
-  return isProxyRequesterOrigin(location.origin)
-}
 
 function supportsTransferableStream() {
   try {
@@ -352,12 +348,8 @@ async function sendBodyChunks(
 }
 
 function installWebMcpFetch() {
-  if (!isProxyEnabledPage()) {
-    return
-  }
-
   const webMcp = (window.webMcp ||= {})
   webMcp.fetch ||= webMcpFetch
 }
 
-installWebMcpFetch()
+onProxyPage(installWebMcpFetch)

@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Käivitage brauseri MCP-teenus ühe klõpsuga, andes AI-le võimaluse teie eest ülesandeid automatiseerida."
+    "message": "Testige ja siluge MCP-servereid brauseris sisseehitatud MCP Inspectoriga: kaugserverid, OAuthi sisselogimine, MCP Apps."
   }
 }

@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Khởi chạy Dịch vụ MCP trình duyệt chỉ bằng một cú nhấp, trao quyền cho AI tự động hóa tác vụ thay bạn."
+    "message": "Kiểm thử và gỡ lỗi máy chủ MCP trong trình duyệt với MCP Inspector tích hợp: máy chủ từ xa, đăng nhập OAuth, MCP Apps."
   }
 }

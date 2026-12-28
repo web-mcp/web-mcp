@@ -21,6 +21,22 @@ export type ProxyGrant = {
 
 export type ProxyGrants = Record<string, ProxyGrant>
 
+/**
+ * Match patterns for the pages {@link isProxyRequesterOrigin} accepts. Used by
+ * the manifest's web-accessible resources and by the install-time injection
+ * into tabs that were already open (src/bg/index.ts); keep the two in sync.
+ */
+export const PROXY_REQUESTER_MATCHES = [
+  "http://localhost/*",
+  "http://localhost:*/*",
+  "http://127.0.0.1/*",
+  "http://127.0.0.1:*/*",
+  "https://mcp.ziziyi.com/*",
+]
+
+/** The Inspector site, the one production page the proxy is for. */
+export const PROXY_SITE_ORIGIN = "https://mcp.ziziyi.com"
+
 /** Pages allowed to use the proxy at all (each pair still needs a grant). */
 export function isProxyRequesterOrigin(origin: string) {
   let url: URL
@@ -88,4 +104,52 @@ export function onGrantsChanged(listener: (grants: ProxyGrants) => void) {
   }
   chrome.storage.onChanged.addListener(handle)
   return () => chrome.storage.onChanged.removeListener(handle)
+}
+
+function isLocalOrigin(origin: string) {
+  const { protocol, hostname } = new URL(origin)
+  return (
+    protocol === "http:" &&
+    (hostname === "localhost" || hostname === "127.0.0.1")
+  )
+}
+
+/**
+ * Whether the content scripts should expose the proxy on this page. The site
+ * itself always gets it. A localhost page gets it only when it declares the
+ * site as its canonical URL, i.e. it is a development build of the Inspector,
+ * so unrelated local pages are left alone. This scopes the injection; it is
+ * not a security boundary (a page writes its own canonical link), and the
+ * proxy keeps checking the requester origin and asking per target.
+ */
+export function isProxyPage(doc: Document = document) {
+  const origin = doc.location?.origin ?? ""
+  if (!isProxyRequesterOrigin(origin)) return false
+  if (!isLocalOrigin(origin)) return true
+  const href = doc.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href
+  try {
+    return !!href && new URL(href).origin === PROXY_SITE_ORIGIN
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Run `callback` if this is a proxy page. Content scripts start before the
+ * head is parsed, so a localhost page is checked once the DOM is ready; the
+ * site itself is known from its origin alone and runs at once.
+ */
+export function onProxyPage(callback: () => void) {
+  if (!isProxyRequesterOrigin(location.origin)) return
+  if (!isLocalOrigin(location.origin) || document.readyState !== "loading") {
+    if (isProxyPage()) callback()
+    return
+  }
+  document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+      if (isProxyPage()) callback()
+    },
+    { once: true },
+  )
 }

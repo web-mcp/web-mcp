@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Luncurkan Layanan MCP Peramban dengan Satu Klik, Memberdayakan AI untuk Mengotomatiskan Tugas untuk Anda."
+    "message": "Uji dan debug server MCP di browser dengan MCP Inspector bawaan: hubungkan server jarak jauh, masuk dengan OAuth, jalankan MCP Apps."
   }
 }

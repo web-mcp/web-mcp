@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Lancez le service Navigateur MCP en un clic, permettant à l'IA d'automatiser les tâches pour vous."
+    "message": "Testez et déboguez des serveurs MCP dans le navigateur avec un MCP Inspector intégré : serveurs distants, connexion OAuth, MCP Apps."
   }
 }

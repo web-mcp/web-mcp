@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "一鍵啟動瀏覽器MCP服務，讓 AI 幫您自動執行任務。"
+    "message": "內建 MCP Inspector，直接在瀏覽器中測試和偵錯 MCP 伺服器：連接遠端伺服器、OAuth 登入、執行 MCP Apps。"
   }
 }

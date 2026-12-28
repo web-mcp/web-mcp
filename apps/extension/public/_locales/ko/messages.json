@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "한 번의 클릭으로 브라우저 MCP 서비스를 시작하여 AI가 작업을 자동화하도록 지원합니다."
+    "message": "내장 MCP Inspector로 브라우저에서 MCP 서버를 테스트하고 디버그하세요. 원격 서버 연결, OAuth 로그인, MCP Apps 실행을 지원합니다."
   }
 }

@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Pokrenite uslugu MCP preglednika jednim klikom, omogućujući AI-ju da automatizira zadatke za vas."
+    "message": "Testirajte i otklanjajte pogreške MCP poslužitelja u pregledniku uz ugrađeni MCP Inspector: udaljeni poslužitelji, OAuth, MCP Apps."
   }
 }

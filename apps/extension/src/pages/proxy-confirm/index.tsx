@@ -1,7 +1,8 @@
 /**
- * Confirmation window for the cross-origin fetch proxy. Opened by proxy.html
- * as an extension popup window; deliberately not web-accessible, so no page
- * can open it, frame it or pre-fill its parameters.
+ * Confirmation for the cross-origin fetch proxy. Shown in the page as an
+ * iframe the content script places (src/content/proxyPrompt.ts), or opened by
+ * proxy.html as a popup window. It takes only a prompt id and reads the
+ * request from extension storage, so a page that frames it cannot pre-fill it.
  */
 
 import { createRoot } from "react-dom/client"

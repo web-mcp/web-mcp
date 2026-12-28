@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Inicie o Serviço MCP do navegador com um clique, permitindo à IA automatizar tarefas por si."
+    "message": "Teste e depure servidores MCP no navegador com um MCP Inspector integrado: ligue servidores remotos, use OAuth e MCP Apps."
   }
 }

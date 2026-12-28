@@ -6,6 +6,6 @@
     "message": "Web MCP"
   },
   "description": {
-    "message": "Start de Browser MCP Service met één klik, waardoor AI taken voor u kan automatiseren."
+    "message": "Test en debug MCP-servers in je browser met een ingebouwde MCP Inspector: verbind externe servers, log in met OAuth, draai MCP Apps."
   }
 }

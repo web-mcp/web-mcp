@@ -21,9 +21,11 @@ export const shareConfig: UserConfig = {
     __DEV__: process.env.NODE_ENV === "development",
     "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV),
     "process.env.BROWSER": JSON.stringify(process.env.BROWSER),
-    // Cross-origin MCP Apps sandbox page; unset leaves the Apps tab off.
+    // Cross-origin MCP Apps sandbox page, which admits every extension origin
+    // (so unpacked builds work too). MCP_SANDBOX_URL overrides it; set it
+    // empty to turn the Apps tab off.
     "process.env.MCP_SANDBOX_URL": JSON.stringify(
-      process.env.MCP_SANDBOX_URL ?? "",
+      process.env.MCP_SANDBOX_URL ?? "https://mcp-sandbox.320800.xyz/sandbox/",
     ),
   },
   plugins: [
